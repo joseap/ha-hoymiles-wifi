@@ -7,6 +7,8 @@ from enum import Enum
 import logging
 import re
 
+from google.protobuf.json_format import MessageToDict
+
 from homeassistant.components.sensor import (
     RestoreSensor,
     SensorDeviceClass,
@@ -29,7 +31,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 import hoymiles_wifi.hoymiles
-from hoymiles_wifi.hoymiles import DTUType, get_dtu_model_type
+from hoymiles_wifi.hoymiles import BMSWorkingMode, DTUType, get_dtu_model_type
 
 from .const import (
     CONF_DTU_SERIAL_NUMBER,
@@ -45,6 +47,7 @@ from .const import (
     HASS_APP_INFO_COORDINATOR,
     HASS_CONFIG_COORDINATOR,
     HASS_DATA_COORDINATOR,
+    HASS_ENERGY_STORAGE_CONFIG_COORDINATOR,
     HASS_ENERGY_STORAGE_DATA_COORDINATOR,
 )
 from .entity import (
@@ -1164,6 +1167,9 @@ async def async_setup_entry(
     energy_storage_data_coordinator = hass_data.get(
         HASS_ENERGY_STORAGE_DATA_COORDINATOR, None
     )
+    energy_storage_config_coordinator = hass_data.get(
+        HASS_ENERGY_STORAGE_CONFIG_COORDINATOR, None
+    )
     dtu_serial_number = config_entry.data[CONF_DTU_SERIAL_NUMBER]
     single_phase_inverters = config_entry.data.get(CONF_INVERTERS, [])
     three_phase_inverters = config_entry.data.get(CONF_THREE_PHASE_INVERTERS, [])
@@ -1256,6 +1262,25 @@ async def async_setup_entry(
             sensors.extend(sensor_entities)
 
     if hybrid_inverters:
+        sensor_entities = get_sensors_for_hybrid_inverter_description(
+            config_entry,
+            HoymilesEnergyStorageSensorEntityDescription(
+                key="[<inverter_count>].emspara",
+                translation_key="working_mode",
+                device_class=SensorDeviceClass.ENUM,
+                options=[
+                    mode.name.lower()
+                    for mode in BMSWorkingMode
+                    if mode != BMSWorkingMode.UNKNOWN
+                ],
+            ),
+            energy_storage_config_coordinator,
+            HoymilesWorkingModeSensorEntity,
+            dtu_serial_number,
+            hybrid_inverters,
+        )
+        sensors.extend(sensor_entities)
+
         for description in HOYMILES_ENERGY_STORAGE_SENSORS:
             sensor_entities = get_sensors_for_hybrid_inverter_description(
                 config_entry,
@@ -1833,3 +1858,41 @@ class HoymilesEnergyStorageSensorEntity(HoymilesCoordinatorEntity, RestoreSensor
             state = await self.async_get_last_sensor_data()
             if state:
                 self.last_known_value = state.native_value
+
+
+class HoymilesWorkingModeSensorEntity(HoymilesEnergyStorageSensorEntity):
+    """Expose the reported working mode and the reported EMS settings."""
+
+    @callback
+    def update_state_value(self):
+        """Translate the reported EMS configuration into an enum state."""
+        super().update_state_value()
+        settings = self._native_value
+        self._native_value = None
+        self._es_config = None
+        if settings is not None and hasattr(settings, "mode") and settings.ListFields():
+            try:
+                mode = BMSWorkingMode(settings.mode)
+            except ValueError:
+                mode = BMSWorkingMode.UNKNOWN
+            if mode != BMSWorkingMode.UNKNOWN:
+                self._native_value = mode.name.lower()
+            self._es_config = settings
+
+    @property
+    def available(self) -> bool:
+        """Return True when the coordinator has reported EMS settings."""
+        return super().available and self._es_config is not None
+
+    @property
+    def extra_state_attributes(self):
+        """Include the reported EMS settings with protocol field names."""
+        if self._es_config is None:
+            return None
+        return {
+            "settings": MessageToDict(
+                self._es_config,
+                preserving_proto_field_name=True,
+                always_print_fields_with_no_presence=True,
+            )
+        }

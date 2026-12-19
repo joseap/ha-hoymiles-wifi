@@ -36,11 +36,13 @@ from .const import (
     HASS_CONFIG_COORDINATOR,
     HASS_DATA_COORDINATOR,
     HASS_DTU,
+    HASS_ENERGY_STORAGE_CONFIG_COORDINATOR,
     HASS_ENERGY_STORAGE_DATA_COORDINATOR,
 )
 from .coordinator import (
     HoymilesAppInfoUpdateCoordinator,
     HoymilesConfigUpdateCoordinator,
+    HoymilesEnergyStorageConfigUpdateCoordinator,
     HoymilesRealDataUpdateCoordinator,
     HoymilesEnergyStorageUpdateCoordinator,
 )
@@ -203,6 +205,23 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
             energy_storage_data_coordinator
         )
 
+        energy_storage_config_coordinator = (
+            HoymilesEnergyStorageConfigUpdateCoordinator(
+                hass=hass,
+                dtu=dtu,
+                config_entry=config_entry,
+                update_interval=timedelta(
+                    seconds=DEFAULT_CONFIG_UPDATE_INTERVAL_SECONDS
+                ),
+                dtu_serial_number=config_entry.data[CONF_DTU_SERIAL_NUMBER],
+                inverters=hybrid_inverters,
+            )
+        )
+
+        hass_data[HASS_ENERGY_STORAGE_CONFIG_COORDINATOR] = (
+            energy_storage_config_coordinator
+        )
+
     _LOGGER.debug(f"  hass_data: {hass_data}")  # --- IGNORE ---
     _LOGGER.debug(f"  config_entry_id: {config_entry.entry_id}")
 
@@ -215,6 +234,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
         await app_info_update_coordinator.async_config_entry_first_refresh()
     if hybrid_inverters:
         await energy_storage_data_coordinator.async_config_entry_first_refresh()
+        await energy_storage_config_coordinator.async_refresh()
         hass.services.async_register(
             domain=DOMAIN,
             service="set_bms_mode",
