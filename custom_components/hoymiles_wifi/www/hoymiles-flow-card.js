@@ -21,6 +21,7 @@ const BUS_TOP = 170;     // bus horizontal superior
 const BUS_BOT = 210;     // bus horizontal inferior
 const BOX_X = 296, BOX_Y = 166, BOX_W = 48, BOX_H = 48;
 const IDLE_COLOR = '#d8dee9';
+const DEFAULT_LABEL_FONT_SIZE = 20;  // tamaño por defecto (px) de los números de los nodos
 
 const NODE_BY_API_ID = { 4: 'pv', 1: 'load', 10: 'batt', 2: 'grid' };
 
@@ -57,7 +58,7 @@ class HoymilesFlowCard extends HTMLElement {
     if (!config || (!config.entity && !config.power_flows)) {
       throw new Error('Define entity (cloud) o power_flows (local DTU)');
     }
-    this._config = { title: '', threshold: 20, label_font_size: 20, ...config };
+    this._config = { title: '', threshold: 20, label_font_size: DEFAULT_LABEL_FONT_SIZE, ...config };
     this._render();
   }
 
