@@ -57,7 +57,7 @@ class HoymilesFlowCard extends HTMLElement {
     if (!config || (!config.entity && !config.power_flows)) {
       throw new Error('Define entity (cloud) o power_flows (local DTU)');
     }
-    this._config = { title: '', threshold: 20, ...config };
+    this._config = { title: '', threshold: 20, label_font_size: 20, ...config };
     this._render();
   }
 
@@ -109,7 +109,7 @@ class HoymilesFlowCard extends HTMLElement {
         .dot { display: none; }
         .dot.active { display: block; }
         .node-label { font-family: var(--paper-font-body1_-_font-family, 'Roboto', sans-serif);
-          font-size: 13px; font-weight: 700; text-anchor: middle; }
+          font-size: ${this._config.label_font_size}px; font-weight: 700; text-anchor: middle; }
       </style>
       <ha-card>
         ${this._config.title ? `<div class="header">${this._config.title}</div>` : ''}
