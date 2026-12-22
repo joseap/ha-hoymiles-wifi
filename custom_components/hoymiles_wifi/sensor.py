@@ -30,8 +30,8 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-import hoymiles_wifi.hoymiles
-from hoymiles_wifi.hoymiles import BMSWorkingMode, DTUType, get_dtu_model_type
+from .vendor.hoymiles_wifi import hoymiles
+from .vendor.hoymiles_wifi.hoymiles import BMSWorkingMode, DTUType, get_dtu_model_type
 
 from .const import (
     CONF_DTU_SERIAL_NUMBER,

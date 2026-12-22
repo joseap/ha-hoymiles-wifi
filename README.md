@@ -4,6 +4,7 @@ Dashboard y scripts para controlar modos de batería de inversores Hoymiles vía
 
 ## Estructura
 - `hoymiles_wifi/`: Integración custom component para Home Assistant
+- `hoymiles_wifi/vendor/hoymiles_wifi/`: Librería vendored (fork `joseap/hoymiles-wifi`, upstream `suaveolent/hoymiles-wifi`). Se incluye en el repo para que HA no tenga que instalarla desde git en cada arranque; el único requisito externo es `crcmod` (PyPI)
 - `dashboard_control_bateria_wifi.json`: Configuración de la vista Lovelace
 - `scripts_wifi.yaml`: Scripts para cada modo de batería
 

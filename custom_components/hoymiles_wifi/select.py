@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from hoymiles_wifi.hoymiles import BMSWorkingMode
+from .vendor.hoymiles_wifi.hoymiles import BMSWorkingMode
 
 from .const import (
     CONF_DTU_SERIAL_NUMBER,

@@ -13,8 +13,8 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import SupportsResponse
 from homeassistant.components.http import StaticPathConfig
-from hoymiles_wifi.dtu import DTU
-from hoymiles_wifi import hoymiles as hoymiles_module
+from .vendor.hoymiles_wifi.dtu import DTU
+from .vendor.hoymiles_wifi import hoymiles as hoymiles_module
 
 from .const import (
     CONF_DTU_SERIAL_NUMBER,
